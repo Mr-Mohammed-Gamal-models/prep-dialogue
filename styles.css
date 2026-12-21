@@ -277,3 +277,15 @@ table.tbl td:first-child{font-weight:700;color:var(--teal-dark);direction:ltr;te
 
 .blank.near{border-bottom-color:#f2a93b;background:#fff7e8;color:#8a5c12}
 .tick.near{color:#b8791a}
+
+/* exam-style full answer boxes */
+.blank.full{
+  display:block;width:100%;min-height:50px;margin:8px 0 4px;
+  border:1.5px dashed #b9c2d4;border-radius:12px;background:#f7f9fc;
+  padding:10px 12px;font-size:15px;line-height:1.6;direction:ltr;text-align:left;
+}
+.blank.full:focus{border-color:var(--teal);background:#eef7f7;outline:none}
+.blank.full.ok{border-color:var(--ok);background:#eafaf2}
+.blank.full.near{border-color:#f2a93b;background:#fff7e8}
+.blank.full.bad{border-color:var(--bad);background:#fdeeed}
+.turn .say{line-height:1.9}
