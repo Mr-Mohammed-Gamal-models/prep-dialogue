@@ -46,6 +46,14 @@ const LESSON = [
   <div class="box amber">
     <h4>حيلة سريعة</h4>
     <p>لو السطر اللي جنب الفراغ <b>قصير جدًا</b> (كلمة أو اتنين) زي <span class="en">Yes, I do.</span> أو <span class="en">In Cairo.</span> — يبقى هو <b>الإجابة</b>، والفراغ <b>سؤال</b>.</p>
+  </div>
+  <div class="box green">
+    <h4>مهم: في الامتحان بتكتب الجملة كاملة</h4>
+    <p>سؤال الحوار في الامتحان مش تكملة بكلمة واحدة. الفراغ بيتكتب فيه <b>السؤال كامل</b> (بالفعل المساعد وعلامة الاستفهام)، أو <b>الإجابة كاملة</b> (بالفاعل والفعل والتكملة).</p>
+    <div class="ex"><span class="tag">صح</span><span class="a en">Where did you buy it?</span></div>
+    <div class="ex"><span class="tag">صح</span><span class="a en">Yes, I do.</span></div>
+    <div class="ex"><span class="tag">ناقص</span><span class="a en">buy</span></div>
+    <p class="muted" style="margin-top:8px">علشان كده التدريب الأساسي على الموقع بتكتب فيه الجملة كاملة، والكلمة الواحدة بقت تسخين بس.</p>
   </div>`
 },
 {
@@ -271,6 +279,7 @@ const LESSON = [
       <li>اقرأ الحوار كامل بعد ما تكتب — لازم يمشي منطقي.</li>
       <li>راجع الحروف الكبيرة في أول السطر، وعلامة الاستفهام في آخر السؤال.</li>
       <li>راجع الضمائر: <span class="en">you</span> في السؤال = <span class="en">I</span> في الإجابة.</li>
+      <li>كل فراغ لازم يكون <b>جملة كاملة</b>: سؤال كامل بعلامة استفهام، أو إجابة كاملة بفاعل وفعل.</li>
     </ul>
   </div>`
 }
