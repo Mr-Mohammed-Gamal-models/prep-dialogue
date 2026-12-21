@@ -100,7 +100,7 @@ function home(){
 
   <div class="section">
     <a class="video-card" href="#/video">
-      <div class="thumb" style="background-image:url('video/poster.jpg')"></div>
+      <div class="thumb" style="background-image:url('poster.jpg')"></div>
       <div class="txt"><b>فيديو الشرح</b><span>الدرس كله في فيديو واحد — بالعربي</span></div>
     </a>
   </div>
@@ -157,7 +157,7 @@ function video(){
   ${topbar("فيديو الشرح", "#/")}
   <h2 style="font-size:20px;font-weight:900;margin:6px 0 12px">الدرس في فيديو واحد</h2>
   <div class="video-wrap">
-    <video controls playsinline preload="metadata" poster="video/poster.jpg" src="video/dialogue-lesson.mp4"></video>
+    <video controls playsinline preload="metadata" poster="poster.jpg" src="dialogue-lesson.mp4"></video>
   </div>
   <div class="card" style="margin-top:14px">
     <h4 style="font-size:15px;font-weight:800;margin-bottom:6px">الفيديو بيشرح</h4>
