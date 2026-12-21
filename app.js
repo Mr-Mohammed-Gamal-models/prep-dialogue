@@ -82,12 +82,13 @@ function home(){
   const totalItems = [1,2,3].reduce((a,g)=>a+allItems(g).length,0);
   const grades = [1,2,3].map(g=>{
     const pr = gradeProgress(g);
+    const empty = pr.total === 0;
     return `<a class="grade g${g}" href="#/grade/${g}">
       <div class="badge">${GRADES[g].short}</div>
       <div class="info">
         <b>${GRADES[g].name}</b>
-        <span>${fullItems(g).length} زي الامتحان · ${warmItems(g).length} تسخين · خلصت ${pr.done}</span>
-        <div class="progress-line"><i style="width:${pr.pct}%"></i></div>
+        <span>${empty ? "الأسئلة جاية قريب" : `${pr.total} تدريب · خلصت ${pr.done}`}</span>
+        ${empty ? "" : `<div class="progress-line"><i style="width:${pr.pct}%"></i></div>`}
       </div>
       <div class="go">›</div>
     </a>`;
@@ -99,7 +100,7 @@ function home(){
     <div class="sign">Mr. Mohammed Gamal</div>
     <h1>سؤال الـ Dialogue<span>شرح وتدريب — إعدادي</span></h1>
     <p class="sub">إزاي تقرا الحوار، وتعرف الفراغ عايز إيه، وتكتب الإجابة صح. خطوة بخطوة، مع تدريب على كل نوع.</p>
-    <div class="pills"><span class="pill">٩ خطوات شرح</span><span class="pill">تدريب بكل صف</span><span class="pill">اختبر نفسك</span></div>
+    <div class="pills"><span class="pill">٩ خطوات شرح</span><span class="pill">١٢ حوار تدريب</span><span class="pill">فيديو الشرح</span></div>
   </div>
 
   <div class="section">
@@ -125,7 +126,7 @@ function home(){
     <div class="section-head"><h2>اختار صفك</h2><span class="hint">${totalDone}/${totalItems} تدريب</span></div>
     ${grades}
   </div>
-  <div class="note">التدريب الأساسي زي الامتحان: تكتب <b>السؤال كامل</b> أو <b>الإجابة كاملة</b>. وبعده تدريب تسخين بكلمة واحدة في الفراغ. التمارين من مذكرات الحوار، ومقسّمة على الصفوف من الأسهل للأصعب.</div>
+  <div class="note">التدريب زي الامتحان: تكتب <b>السؤال كامل</b> أو <b>الإجابة كاملة</b>. أسئلة أولى إعدادي جاهزة دلوقتي، وتانية وتالتة لما تبعت أسئلتهم.</div>
   ${foot()}`;
 }
 
@@ -182,7 +183,22 @@ function video(){
 function grade(g){
   g = String(g);
   const full = fullItems(+g), warm = warmItems(+g);
-  if(!full.length && !warm.length) return home();
+  const hasQuiz = !!(QUIZ[g] && QUIZ[g].length);
+  if(!full.length && !warm.length){
+    app.innerHTML = `
+    ${topbar(GRADES[+g].name, "#/")}
+    <div class="card" style="text-align:center;padding:26px 18px;border-inline-start:6px solid ${GRADES[+g].color}">
+      <b style="font-size:19px;font-weight:900">${GRADES[+g].name}</b>
+      <div style="margin-top:14px;font-size:15.5px;font-weight:800">الأسئلة جاية قريب</div>
+      <p class="muted" style="margin-top:6px">أسئلة الصف ده لسه مش مرفوعة. تقدر تراجع الشرح والفيديو دلوقتي.</p>
+      <div class="btn-row">
+        <a class="btn ghost sm" href="#/lesson/1">الشرح</a>
+        <a class="btn sm" href="#/video">الفيديو</a>
+      </div>
+    </div>
+    ${foot()}`;
+    return;
+  }
   const pr = gradeProgress(+g);
   const best = P.quiz[g];
   const row = (it, i, exam) => `<a class="p-item ${P.solved.includes(it.id)?'done':''}" href="#/practice/${g}/${it.id}" style="display:block">
@@ -193,23 +209,22 @@ function grade(g){
   ${topbar(GRADES[+g].name, "#/")}
   <div class="card" style="background:linear-gradient(150deg,#fff,#f7f9fc);border-inline-start:6px solid ${GRADES[+g].color}">
     <b style="font-size:19px;font-weight:900">${GRADES[+g].name}</b>
-    <div class="muted" style="margin-top:4px">${full.length} تدريب زي الامتحان · ${warm.length} تسخين · خلصت ${pr.done}</div>
+    <div class="muted" style="margin-top:4px">${full.length} تدريب زي الامتحان${warm.length?` · ${warm.length} تسخين`:""} · خلصت ${pr.done}</div>
     <div class="progress-line" style="margin-top:10px"><i style="width:${pr.pct}%;background:${GRADES[+g].color}"></i></div>
   </div>
   <div class="btn-row">
     <a class="btn ghost sm" href="#/lesson/1">الشرح</a>
-    <a class="btn sm" href="#/quiz/${g}">اختبر نفسك${best!=null?` · ${best}/${QUIZ[g].length}`:''}</a>
+    ${hasQuiz ? `<a class="btn sm" href="#/quiz/${g}">اختبر نفسك${best!=null?` · ${best}/${QUIZ[g].length}`:''}</a>` : `<a class="btn sm" href="#/video">الفيديو</a>`}
   </div>
   <div class="section">
     <div class="section-head"><h2>زي الامتحان</h2><span class="hint">اكتب الجملة كاملة</span></div>
     <div class="box amber" style="margin:0 0 10px">في الامتحان بتكتب <b>السؤال كامل</b> أو <b>الإجابة كاملة</b> — مش كلمة واحدة. دي التمارين اللي بتدربك على كده.</div>
     ${full.map((it,i)=>row(it,i,true)).join("")}
   </div>
-  <div class="section">
+  ${warm.length ? `<div class="section">
     <div class="section-head"><h2>تسخين</h2><span class="hint">كلمة واحدة</span></div>
-    <div class="note" style="margin:0 0 10px">تدريب سريع على الكلمات والأدوات: كلمة واحدة في الفراغ. ده مش شكل سؤال الامتحان، بس بيثبّت القواعد.</div>
     ${warm.map((it,i)=>row(it,i,false)).join("")}
-  </div>
+  </div>` : ""}
   ${foot()}`;
 }
 
@@ -263,7 +278,7 @@ function practice(g, id){
   </div>
   <div class="btn-row">
     ${idx>0?`<a class="btn ghost sm" href="#/practice/${g}/${items[idx-1].id}">السابق</a>`:`<a class="btn ghost sm" href="#/grade/${g}">القائمة</a>`}
-    ${next?`<a class="btn sm" href="#/practice/${g}/${next.id}">التالي</a>`:`<a class="btn sm amber" href="#/quiz/${g}">اختبر نفسك</a>`}
+    ${next?`<a class="btn sm" href="#/practice/${g}/${next.id}">التالي</a>`:`<a class="btn sm amber" href="#/grade/${g}">رجوع للقائمة</a>`}
   </div>
   ${foot()}`;
 
@@ -327,7 +342,7 @@ function practice(g, id){
 function quiz(g){
   g = String(g);
   const qs = QUIZ[g];
-  if(!qs) return grade(g);
+  if(!qs || !qs.length) return grade(g);
   const cards = qs.map((q,i)=>`
     <div class="q-card" data-i="${i}">
       <div class="qn">سؤال ${i+1} من ${qs.length}</div>
