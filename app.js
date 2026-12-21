@@ -66,8 +66,12 @@ function foot(){
     <b>Mr. Mohammed Gamal</b>
   </div>`;
 }
+function fullItems(g){ return (typeof PRACTICE_FULL!=='undefined' && PRACTICE_FULL[g]) || []; }
+function warmItems(g){ return PRACTICE[g] || []; }
+function allItems(g){ return fullItems(g).concat(warmItems(g)); }
+function findItem(g,id){ return allItems(g).find(x=>x.id===id); }
 function gradeProgress(g){
-  const items = PRACTICE[g] || [];
+  const items = allItems(g);
   const done = items.filter(i => P.solved.includes(i.id)).length;
   return {done, total: items.length, pct: items.length? Math.round(done/items.length*100):0};
 }
@@ -75,14 +79,14 @@ function gradeProgress(g){
 /* ---------------- home ---------------- */
 function home(){
   const totalDone = P.solved.length;
-  const totalItems = Object.values(PRACTICE).reduce((a,b)=>a+b.length,0);
+  const totalItems = [1,2,3].reduce((a,g)=>a+allItems(g).length,0);
   const grades = [1,2,3].map(g=>{
     const pr = gradeProgress(g);
     return `<a class="grade g${g}" href="#/grade/${g}">
       <div class="badge">${GRADES[g].short}</div>
       <div class="info">
         <b>${GRADES[g].name}</b>
-        <span>${pr.total} تدريب · ${pr.done} خلصتهم</span>
+        <span>${fullItems(g).length} زي الامتحان · ${warmItems(g).length} تسخين · خلصت ${pr.done}</span>
         <div class="progress-line"><i style="width:${pr.pct}%"></i></div>
       </div>
       <div class="go">›</div>
@@ -121,7 +125,7 @@ function home(){
     <div class="section-head"><h2>اختار صفك</h2><span class="hint">${totalDone}/${totalItems} تدريب</span></div>
     ${grades}
   </div>
-  <div class="note">التمارين هنا من مذكرة الحوار، ومقسّمة على الصفوف من الأسهل للأصعب.</div>
+  <div class="note">التدريب الأساسي زي الامتحان: تكتب <b>السؤال كامل</b> أو <b>الإجابة كاملة</b>. وبعده تدريب تسخين بكلمة واحدة في الفراغ. التمارين من مذكرات الحوار، ومقسّمة على الصفوف من الأسهل للأصعب.</div>
   ${foot()}`;
 }
 
@@ -177,22 +181,19 @@ function video(){
 /* ---------------- grade hub ---------------- */
 function grade(g){
   g = String(g);
-  if(!PRACTICE[g]) return home();
-  const items = PRACTICE[g];
+  const full = fullItems(+g), warm = warmItems(+g);
+  if(!full.length && !warm.length) return home();
   const pr = gradeProgress(+g);
   const best = P.quiz[g];
-  const list = items.map((it,i)=>{
-    const done = P.solved.includes(it.id);
-    return `<a class="p-item ${done?'done':''}" href="#/practice/${g}/${it.id}" style="display:block">
-      <div class="p-top"><b>${esc(it.title)}</b><span class="p-num">${done?'تم':'#'+(i+1)}</span></div>
-      <div class="muted">${it.kind==='build'?'كوّن السؤال من الإجابة':'حوار ناقص — اكتب الفراغات'}</div>
+  const row = (it, i, exam) => `<a class="p-item ${P.solved.includes(it.id)?'done':''}" href="#/practice/${g}/${it.id}" style="display:block">
+      <div class="p-top"><b>${esc(it.title)}</b><span class="p-num">${P.solved.includes(it.id)?'تم':'#'+(i+1)}</span></div>
+      <div class="muted">${exam?'اكتب السؤال كامل أو الإجابة كاملة':'كلمة واحدة في الفراغ'}</div>
     </a>`;
-  }).join("");
   app.innerHTML = `
   ${topbar(GRADES[+g].name, "#/")}
   <div class="card" style="background:linear-gradient(150deg,#fff,#f7f9fc);border-inline-start:6px solid ${GRADES[+g].color}">
     <b style="font-size:19px;font-weight:900">${GRADES[+g].name}</b>
-    <div class="muted" style="margin-top:4px">${pr.total} تدريب · خلصت ${pr.done}</div>
+    <div class="muted" style="margin-top:4px">${full.length} تدريب زي الامتحان · ${warm.length} تسخين · خلصت ${pr.done}</div>
     <div class="progress-line" style="margin-top:10px"><i style="width:${pr.pct}%;background:${GRADES[+g].color}"></i></div>
   </div>
   <div class="btn-row">
@@ -200,40 +201,57 @@ function grade(g){
     <a class="btn sm" href="#/quiz/${g}">اختبر نفسك${best!=null?` · ${best}/${QUIZ[g].length}`:''}</a>
   </div>
   <div class="section">
-    <div class="section-head"><h2>تدريبات</h2><span class="hint">من الأسهل للأصعب</span></div>
-    ${list}
+    <div class="section-head"><h2>زي الامتحان</h2><span class="hint">اكتب الجملة كاملة</span></div>
+    <div class="box amber" style="margin:0 0 10px">في الامتحان بتكتب <b>السؤال كامل</b> أو <b>الإجابة كاملة</b> — مش كلمة واحدة. دي التمارين اللي بتدربك على كده.</div>
+    ${full.map((it,i)=>row(it,i,true)).join("")}
+  </div>
+  <div class="section">
+    <div class="section-head"><h2>تسخين</h2><span class="hint">كلمة واحدة</span></div>
+    <div class="note" style="margin:0 0 10px">تدريب سريع على الكلمات والأدوات: كلمة واحدة في الفراغ. ده مش شكل سؤال الامتحان، بس بيثبّت القواعد.</div>
+    ${warm.map((it,i)=>row(it,i,false)).join("")}
   </div>
   ${foot()}`;
 }
 
 /* ---------------- practice ---------------- */
-function blankInput(n){
+function blankInput(n, type){
+  if(type){
+    const ph = type === "q" ? "اكتب السؤال كامل…" : "اكتب الإجابة كاملة…";
+    return `<input class="blank full" data-b="${n}" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${ph}">`;
+  }
   return `<input class="blank" data-b="${n}" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="…">`;
 }
-function fillBlanks(text){
-  return esc(text).replace(/___(\d+)___/g,(m,n)=>blankInput(n));
+function fillBlanks(text, types){
+  return esc(text).replace(/___(\d+)___/g,(m,n)=>blankInput(n, types ? types[n] : null));
 }
 function practice(g, id){
   g = String(g);
-  const items = PRACTICE[g] || [];
+  const items = allItems(g);
   const idx = items.findIndex(x=>x.id===id);
   if(idx<0) return grade(g);
   const it = items[idx];
   const next = items[idx+1];
-  const isBuild = it.kind==="build";
+  const isBuild = it.kind === "build";
+  const isFull = !!it.types;
 
   const body = isBuild
     ? `<div class="box blue" style="margin-top:10px"><b style="font-size:13px">الإجابة / الجملة:</b>
          <div class="say en" style="font-size:15px;direction:ltr;text-align:left;margin-top:4px">${esc(it.prompt)}</div></div>
        <div class="say" style="direction:ltr;text-align:left;margin-top:10px">${blankInput(1)} <span class="en">?</span></div>`
-    : it.turns.map((t,i)=>`<div class="turn ${i%2?'b':''}"><span class="who">${esc(t[0])}</span><div class="say">${fillBlanks(t[1])}</div></div>`).join("");
+    : it.turns.map((t,i)=>`<div class="turn ${i%2?'b':''}"><span class="who">${esc(t[0])}</span><div class="say">${fillBlanks(t[1], it.types)}</div></div>`).join("");
+
+  const hint = isFull
+    ? `<div class="box amber" style="margin-top:12px;font-size:13.5px">اكتب <b>السؤال كامل</b> (بعلامة استفهام) أو <b>الإجابة كاملة</b> — جملة، مش كلمة.</div>`
+    : "";
 
   app.innerHTML = `
   ${topbar(GRADES[+g].name, "#/grade/"+g)}
   ${rulebar()}
-  <div class="p-item" style="margin-top:6px">
+  <div class="p-item" style="margin-top:6px" data-mode="${isFull?'full':(isBuild?'build':'warm')}">
     <div class="p-top"><b>${esc(it.title)}</b><span class="p-num">${idx+1}/${items.length}</span></div>
+    ${isFull?'<div class="p-num" style="margin-bottom:6px">زي الامتحان</div>':''}
     ${body}
+    ${hint}
     <div class="p-actions">
       <button class="btn sm" id="check">تحقق</button>
       <button class="btn ghost sm" id="reveal">شوف الإجابة</button>
@@ -249,45 +267,58 @@ function practice(g, id){
   </div>
   ${foot()}`;
 
-  const inputs = [...app.querySelectorAll("input.blank")];
   const keys = Object.keys(it.ans);
 
-  document.getElementById("clue").onclick = e => {
+  document.getElementById("clue").onclick = () => {
     const box = document.getElementById("clueBox");
     box.style.display = box.style.display==="none" ? "block" : "none";
   };
+
   document.getElementById("check").onclick = () => {
-    let all = true;
+    let all = true, nearAny = false, shortAny = false;
     keys.forEach(k=>{
       const inp = app.querySelector(`input[data-b="${k}"]`);
       if(!inp) return;
+      const words = norm(inp.value).split(" ").filter(Boolean);
+      if(isFull && words.length < 3){
+        inp.classList.remove("ok","near"); inp.classList.add("bad");
+        shortAny = true; all = false; return;
+      }
       const good = okAns(inp.value, it.ans[k]);
       const near = !good && nearAns(inp.value, it.ans[k]);
       inp.classList.toggle("ok", good);
       inp.classList.toggle("near", near);
       inp.classList.toggle("bad", !good && !near);
+      if(near) nearAny = true;
       if(!good) all = false;
     });
     const tick = document.getElementById("tick");
     if(all){
       tick.className = "tick ok";
-      tick.textContent = "كل الفراغات صح. عاش!";
+      tick.textContent = "كل الإجابات صح. عاش!";
       if(!P.solved.includes(it.id)){ P.solved.push(it.id); save(); }
-    }else{
-      const nearCount = keys.filter(k=>{const i=app.querySelector(`input[data-b="${k}"]`);return i && i.classList.contains("near");}).length;
-      tick.className = nearCount ? "tick near" : "tick bad";
-      tick.textContent = nearCount
-        ? "قريب — الكلمات الأساسية موجودة، راجع الصياغة الكاملة."
+    }else if(shortAny){
+      tick.className = "tick bad";
+      tick.textContent = isFull
+        ? "الإجابة لازم تكون جملة كاملة، مش كلمة واحدة. اكتب السؤال أو الإجابة كاملة."
         : "فيه فراغ لسه محتاج مراجعة. بُص على السر، أو شوف الإجابة.";
+    }else if(nearAny){
+      tick.className = "tick near";
+      tick.textContent = "قريب — الكلمات الأساسية موجودة، راجع الصياغة الكاملة.";
+    }else{
+      tick.className = "tick bad";
+      tick.textContent = "فيه فراغ لسه محتاج مراجعة. بُص على السر، أو شوف الإجابة.";
     }
   };
+
   document.getElementById("reveal").onclick = () => {
     const box = document.getElementById("modelBox");
     box.style.display = "block";
     box.innerHTML = `<b>الإجابة النموذجية</b>` + keys.map(k=>{
       const val = it.ans[k][0];
       const turn = (it.turns||[]).find(t=>t[1].includes("___"+k+"___"));
-      return `<span class="ln">${k}. ${esc(val)}${turn?` <span style="color:#8791a8">— ${esc(turn[0])}</span>`:""}</span>`;
+      const kind = it.types ? (it.types[k]==="q" ? "سؤال" : "إجابة") : "";
+      return `<span class="ln">${k}. ${esc(val)}${turn?` <span style="color:#8791a8">— ${esc(turn[0])}</span>`:""}${kind?` <span style="color:#8791a8">(${kind})</span>`:""}</span>`;
     }).join("");
   };
 }
